@@ -60,6 +60,23 @@ svg{flex:none}
 .hl .ed{position:absolute;top:-2px;inset-inline-start:0;background:var(--pri);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px}
 .hl.add .c>div{font-size:30px;font-weight:300}
 
+.avwrap{width:150px}
+.mini{display:flex;gap:2px;margin-top:8px;width:100%}
+.mi{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--fg);font-size:10.5px;font-weight:600;padding:2px 0;line-height:1.3;min-width:0}
+.mi svg{width:22px;height:22px}
+.mi span{white-space:nowrap}
+@media (max-width:720px){.mini{width:calc(100% + 16px);margin-inline:-8px}.mi{font-size:10px}}
+.qb{display:flex;flex-direction:column;gap:8px;margin:6px 0 16px}
+.qrow{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font-weight:600;font-size:14px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 16px}
+.qt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font-size:12.5px;font-weight:600;text-align:center;line-height:1.4}
+.qt svg{width:24px;height:24px}
+.cs{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cn{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cn small{font-weight:400;color:var(--mut);direction:ltr;font-size:13px}
+.cb{display:flex;gap:8px}.cb .btn{flex:1}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cgrid img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--card);border-radius:8px;border:1px solid var(--line)}
 .tabs{border-top:1px solid var(--line);display:flex;justify-content:center;gap:40px;padding:12px 0 10px;font-size:13px;font-weight:600;letter-spacing:.5px}
 .chip{display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;margin-bottom:10px}
 .chip button{border:0;background:none;color:var(--mut);font-size:16px;line-height:1}
@@ -97,6 +114,7 @@ svg{flex:none}
 .vacts{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
 .vacts .btn{flex:1}
 @media (max-width:720px){
+ .avwrap{width:86px}
  .prof{gap:16px}.ring{width:86px;height:86px;padding:3px}.ring>div{border-width:3px}.avph{font-size:34px}
  .info h1{font-size:18px}.stats{gap:18px;font-size:14px}
  .viewer{padding:0;align-items:stretch}
@@ -148,6 +166,8 @@ const I={
  globe:ic('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
  insta:ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'),
  multi:ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'),
+ info:ic('<circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/>'),
+ users:ic('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'),
  play:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
  share:ic('<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/>')
 };
@@ -170,10 +190,11 @@ function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.style.display='b
 const faDate=d=>{try{return new Date(d).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'})}catch(e){return ''}};
 
 /* ---------- state ---------- */
-const DEFAULTS={profile:{name:'ماشین‌سازی نادری',username:'naderimachine',category:'تولید کننده ماشین آلات صنایع غذایی',bio:'',address:'تبریز',map:'',phone:'989143106585',whatsapp:'989143106585',phone2:'989141041848',whatsapp2:'989141041848',website:'',avatar:''},highlights:[],posts:[]};
+function getContacts(p){return [{l:'تولید',raw:p.phone,tel:normPhone(p.phone),wa:normPhone(p.whatsapp)||normPhone(p.phone)},{l:'فروش و مشاوره',raw:p.phone2,tel:normPhone(p.phone2),wa:normPhone(p.whatsapp2)||normPhone(p.phone2)}]}
+const DEFAULTS={profile:{name:'ماشین‌سازی نادری',username:'naderimachine',category:'تولید کننده ماشین آلات صنایع غذایی',bio:'',address:'تبریز',map:'',phone:'989143106585',whatsapp:'989143106585',phone2:'989141041848',whatsapp2:'989141041848',website:'',avatar:''},highlights:[],posts:[],about:'',customers:{text:'',images:[]}};
 let DATA=null,CFG={repo:'',token:''},ADMIN=false,FILTER='',LOCAL={};
 const mediaSrc=p=>LOCAL[p]||p;
-function normalize(d){d=d||{};d.profile=Object.assign({},DEFAULTS.profile,d.profile||{});d.highlights=Array.isArray(d.highlights)?d.highlights:[];d.posts=Array.isArray(d.posts)?d.posts:[];return d}
+function normalize(d){d=d||{};d.profile=Object.assign({},DEFAULTS.profile,d.profile||{});d.highlights=Array.isArray(d.highlights)?d.highlights:[];d.posts=Array.isArray(d.posts)?d.posts:[];d.about=d.about||'';d.customers=Object.assign({text:'',images:[]},d.customers||{});if(!Array.isArray(d.customers.images))d.customers.images=[];return d}
 
 /* ---------- GitHub API ---------- */
 function guessRepo(){
@@ -238,22 +259,13 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function render(){
  const p=DATA.profile;
  document.title=p.name+' (@'+p.username+')';
- const C=[{l:'تولید',raw:p.phone,tel:normPhone(p.phone),wa:normPhone(p.whatsapp)||normPhone(p.phone)},{l:'فروش و مشاوره',raw:p.phone2,tel:normPhone(p.phone2),wa:normPhone(p.whatsapp2)||normPhone(p.phone2)}];
+ const C=getContacts(p);
  const wa=C[1].wa||C[0].wa;
  const fab=$('#fab');
  if(wa){fab.hidden=false;fab.href='https://wa.me/'+wa;fab.innerHTML=I.wa.replace(/width="18" height="18"/,'width="28" height="28"')}else fab.hidden=true;
  const posts=DATA.posts.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
  const shown=FILTER?posts.filter(x=>x.highlight===FILTER):posts;
  const av=p.avatar?`<img class="av" src="${esc(mediaSrc(p.avatar))}" alt="">`:`<div class="avph">${esc((p.name||'N')[0])}</div>`;
- const acts=C.filter(c=>c.tel||c.wa).map(c=>`<div class="cg"><span class="cl">${esc(c.l)}</span>${c.wa?`<a class="btn wa" href="https://wa.me/${c.wa}" target="_blank" rel="noopener">${I.wa} واتساپ</a>`:''}${c.tel?`<a class="btn" href="tel:+${c.tel}">${I.phone} تماس</a>`:''}</div>`);
- const more=[];
- if(p.map)more.push(`<a class="btn" href="${esc(p.map)}" target="_blank" rel="noopener">${I.pin} مسیریابی</a>`);
- if(p.username)more.push(`<a class="btn" href="https://instagram.com/${esc(p.username)}" target="_blank" rel="noopener">${I.insta} اینستاگرام</a>`);
- if(more.length)acts.push(`<div class="cg">${more.join('')}</div>`);
- const lines=[];
- if(p.address)lines.push(p.map?`<a href="${esc(p.map)}" target="_blank" rel="noopener">${I.pin}${esc(p.address)}</a>`:`<span>${I.pin}${esc(p.address)}</span>`);
- C.forEach(c=>{if(c.tel)lines.push(`<a href="tel:+${c.tel}">${I.phone}<b>${esc(c.l)}:</b><span style="direction:ltr;unicode-bidi:embed">${esc(c.raw)}</span></a>`)});
- if(p.website){const u=/^https?:/.test(p.website)?p.website:'https://'+p.website;lines.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${I.globe}${esc(p.website.replace(/^https?:\/\//,''))}</a>`)}
  const hls=DATA.highlights.map(h=>`<button class="hl${FILTER===h.id?' on':''}" data-hl="${esc(h.id)}"><div class="c"><div>${h.cover?`<img src="${esc(mediaSrc(h.cover))}" alt="">`:esc((h.title||'؟')[0])}</div></div><span>${esc(h.title)}</span>${ADMIN?'<i class="ed" data-ed="'+esc(h.id)+'">✎</i>':''}</button>`).join('')
   +(ADMIN?`<button class="hl add" id="addHl"><div class="c"><div>+</div></div><span>هایلایت جدید</span></button>`:'');
  const cells=shown.map(x=>{
@@ -265,18 +277,20 @@ function render(){
  const filt=FILTER?`<div class="chip">${esc((DATA.highlights.find(h=>h.id===FILTER)||{}).title||'')}<button id="clr" aria-label="حذف فیلتر">✕</button></div>`:'';
  $('#app').innerHTML=`
  <header class="prof">
-  <div class="avwrap"><div class="ring"><div>${av}</div></div></div>
+  <div class="avwrap"><div class="ring"><div>${av}</div></div><div class="mini"><button class="mi" id="qAbout">${I.info}<span>درباره ما</span></button><button class="mi" id="qContact">${I.phone}<span>تماس با ما</span></button></div></div>
   <div class="info">
    <h1>${esc(p.username)}</h1>
    <div class="nm">${esc(p.name)}</div>
    <div class="cat">${esc(p.category)}</div>
    ${p.bio?`<div class="bio">${esc(p.bio)}</div>`:''}
-   <div class="lines">${lines.join('')}</div>
-   <div class="acts">${acts.join('')}</div>
   </div>
  </header>
+ <nav class="qb">
+  <button class="qrow" id="qCust">${I.users}<span>مشتریان ما</span></button>
+  ${p.username?`<a class="qrow" href="https://instagram.com/${esc(p.username)}" target="_blank" rel="noopener">${I.insta}<span>اینستاگرام</span></a>`:''}
+ </nav>
  ${hls?`<div class="hls">${hls}</div>`:''}
- <div class="tabs"><span>پست‌ها</span></div>
+ <div class="tabs"><span>دستگاه‌های ما</span></div>
  ${filt}
  ${cells?`<div class="grid">${cells}</div>`:`<div class="empty">${ADMIN?'هنوز پستی نیست. از دکمهٔ «پست جدید» بالای صفحه اولین پست را بسازید.':'هنوز پستی منتشر نشده است.'}</div>`}`;
  renderAdminBar();
@@ -443,6 +457,43 @@ function profileSheet(){
  };
 }
 
+/* ---------- contact / about / customers ---------- */
+function contactSheet(){
+ const p=DATA.profile,C=getContacts(p);
+ const g=C.filter(c=>c.tel||c.wa).map(c=>`<div class="cs"><div class="cn"><span>${esc(c.l)}</span><small>${esc(c.raw)}</small></div><div class="cb">${c.wa?`<a class="btn wa" href="https://wa.me/${c.wa}" target="_blank" rel="noopener">${I.wa} واتساپ</a>`:''}${c.tel?`<a class="btn" href="tel:+${c.tel}">${I.phone} تماس</a>`:''}</div></div>`).join('');
+ const ex=[];
+ if(p.address)ex.push(`<div class="cs"><div class="cn"><span>آدرس</span></div><div style="font-size:14.5px">${esc(p.address)}</div>${p.map?`<div class="cb"><a class="btn" href="${esc(p.map)}" target="_blank" rel="noopener">${I.pin} مسیریابی</a></div>`:''}</div>`);
+ if(p.website){const u=/^https?:/.test(p.website)?p.website:'https://'+p.website;ex.push(`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${I.globe} ${esc(p.website.replace(/^https?:\/\//,''))}</a>`)}
+ sheet('تماس با ما',g+ex.join(''));
+}
+function infoSheet(kind){
+ const isC=kind==='customers',title=isC?'مشتریان ما':'درباره ما';
+ const text=isC?DATA.customers.text:DATA.about,imgs=isC?DATA.customers.images:[];
+ if(!ADMIN){
+  sheet(title,(text?`<div style="font-size:15px;white-space:pre-line">${esc(text)}</div>`:'<div class="hint">به‌زودی…</div>')+(imgs.length?`<div class="cgrid">${imgs.map(i=>`<img src="${esc(mediaSrc(i))}" alt="">`).join('')}</div>`:''));
+  return;
+ }
+ let keep=imgs.slice(),add=[];
+ const s=sheet(title+' (ویرایش)',`<textarea id="tx" rows="9" placeholder="متن را اینجا بنویسید…">${esc(text)}</textarea>`+(isC?`<label class="drop">+ افزودن عکس (لوگو یا عکس مشتریان)<input type="file" id="fl" accept="image/*" multiple hidden></label><div class="thumbs" id="th"></div>`:'')+`<button class="btn pri" id="sv">ذخیره</button><div class="hint" id="st"></div>`);
+ const st=s.el.querySelector('#st'),th=s.el.querySelector('#th');
+ const draw=()=>{if(!th)return;th.innerHTML=keep.map((k,i)=>`<div class="th"><img src="${esc(mediaSrc(k))}"><button data-k="${i}">✕</button></div>`).join('')+add.map((f,i)=>`<div class="th"><img src="${URL.createObjectURL(f)}"><button data-a="${i}">✕</button></div>`).join('')};
+ if(isC){
+  draw();
+  th.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k!==undefined)keep.splice(+b.dataset.k,1);else add.splice(+b.dataset.a,1);draw()};
+  s.el.querySelector('#fl').onchange=e=>{add=add.concat([...e.target.files]);e.target.value='';draw()};
+ }
+ s.el.querySelector('#sv').onclick=async e=>{
+  setBusy(e.target,true,'در حال ذخیره…');
+  try{
+   const tx=s.el.querySelector('#tx').value.trim(),np=[];
+   for(const f of add){const b=await compressImage(f,1200);const path=`media/${uid()}.jpg`;await uploadBlob(b,path);np.push(path)}
+   await mutate(d=>{if(isC)d.customers={text:tx,images:keep.concat(np)};else d.about=tx},title);
+   if(isC)for(const r of imgs.filter(i=>!keep.includes(i)))await deleteFile(r);
+   s.close();toast('ذخیره شد ✓');
+  }catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'ذخیره')}
+ };
+}
+
 /* ---------- viewer ---------- */
 let VIEW=null;
 function openPost(id,push=true){
@@ -508,6 +559,9 @@ document.addEventListener('click',e=>{
  }
  switch(t.id){
   case 'clr':FILTER='';render();break;
+  case 'qAbout':infoSheet('about');break;
+  case 'qContact':contactSheet();break;
+  case 'qCust':infoSheet('customers');break;
   case 'bNew':newPostSheet();break;
   case 'bProf':profileSheet();break;
   case 'bOut':if(confirm('از حالت مدیر خارج می‌شوید؟'))logout();break;
