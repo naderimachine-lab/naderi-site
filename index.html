@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ماشین‌سازی نادری</title>
+<meta name="description" content="تولید کننده ماشین آلات صنایع غذایی">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#737373;--line:#dbdbdb;--card:#fafafa;--pri:#0095f6;--wa:#25d366}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f5;--mut:#a8a8a8;--line:#262626;--card:#121212}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Tahoma,"Vazirmatn",Arial,sans-serif;line-height:1.7}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+main{max-width:935px;margin:0 auto;padding:20px 12px 90px}
+svg{flex:none}
+
+/* admin bar */
+#adminbar{position:sticky;top:0;z-index:30;background:#262626;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+#adminbar[hidden]{display:none}
+#adminbar b{margin-inline-end:auto}
+#adminbar button{background:#3a3a3a;color:#fff;border:0;border-radius:8px;padding:7px 12px}
+#adminbar button.pri{background:var(--pri)}
+
+/* profile */
+.prof{display:flex;gap:28px;align-items:flex-start;padding:10px 4px 18px}
+.avwrap{flex:none}
+.ring{width:150px;height:150px;border-radius:50%;padding:4px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.ring>div{width:100%;height:100%;border-radius:50%;border:4px solid var(--bg);background:var(--bg);overflow:hidden}
+.av{width:100%;height:100%;object-fit:cover;display:block}
+.avph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;background:var(--card);color:var(--mut)}
+.info{flex:1;min-width:0}
+.info h1{margin:0;font-size:22px;font-weight:600;direction:ltr;text-align:right}
+.stats{display:flex;gap:26px;margin:12px 0;font-size:15px}
+.stats b{font-weight:700}
+.nm{font-weight:700;font-size:15px}
+.cat{color:var(--mut);font-size:14px}
+.bio{white-space:pre-line;font-size:15px;margin:4px 0}
+.lines{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px}
+.lines a,.lines span{display:flex;gap:6px;align-items:center;color:#00376b}
+@media (prefers-color-scheme:dark){.lines a,.lines span{color:#e0f1ff}}
+.acts{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:8px 14px;background:#efefef;color:var(--fg);font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+@media (prefers-color-scheme:dark){.btn{background:#363636}}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.red{background:#ed4956;color:#fff}
+.acts .btn{flex:1;min-width:110px}
+
+/* highlights */
+.hls{display:flex;gap:18px;overflow-x:auto;padding:8px 4px 16px;scrollbar-width:none}
+.hls::-webkit-scrollbar{display:none}
+.hl{flex:none;width:78px;text-align:center;background:none;border:0;color:inherit;padding:0;position:relative}
+.hl .c{width:68px;height:68px;margin:0 auto 4px;border-radius:50%;padding:3px;border:1px solid var(--line);display:flex}
+.hl.on .c{border:2px solid var(--fg)}
+.hl .c>div{flex:1;border-radius:50%;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mut);font-size:22px}
+.hl img{width:100%;height:100%;object-fit:cover}
+.hl span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl .ed{position:absolute;top:-2px;inset-inline-start:0;background:var(--pri);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.hl.add .c>div{font-size:30px;font-weight:300}
+
+.tabs{border-top:1px solid var(--line);display:flex;justify-content:center;gap:40px;padding:12px 0 10px;font-size:13px;font-weight:600;letter-spacing:.5px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;margin-bottom:10px}
+.chip button{border:0;background:none;color:var(--mut);font-size:16px;line-height:1}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.cell{position:relative;aspect-ratio:1;background:var(--card);overflow:hidden;border:0;padding:0;display:block}
+.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block}
+.cell .bd{position:absolute;top:8px;inset-inline-start:8px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.empty{text-align:center;color:var(--mut);padding:60px 10px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+.vx{position:absolute;top:10px;inset-inline-end:14px;color:#fff;background:none;border:0;font-size:30px;z-index:3}
+.vbox{background:var(--bg);display:flex;max-width:1000px;width:100%;max-height:92vh;border-radius:6px;overflow:hidden}
+.vmedia{position:relative;flex:1.5;background:#000;min-width:0;display:flex;flex-direction:column}
+.car{direction:ltr;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:300px}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:none;width:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;max-height:92vh}
+.slide img,.slide video{max-width:100%;max-height:92vh;object-fit:contain;display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#000;font-size:18px;z-index:2}
+.nav.p{left:8px}.nav.n{right:8px}
+.dots{direction:ltr;position:absolute;bottom:8px;left:0;right:0;display:flex;gap:5px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.dots i.on{background:#fff}
+.vside{flex:1;min-width:280px;max-width:380px;display:flex;flex-direction:column;overflow:auto}
+.vhead{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.vhead .s{width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center}
+.vhead .s img{width:100%;height:100%;object-fit:cover}
+.vcap{padding:14px;font-size:14.5px;flex:1;overflow:auto;word-break:break-word}
+.vcap a{color:#00376b;text-decoration:underline}
+.tag{color:#00376b}
+@media (prefers-color-scheme:dark){.vcap a,.tag{color:#e0f1ff}}
+.vdate{padding:0 14px 10px;color:var(--mut);font-size:12px}
+.vacts{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.vacts .btn{flex:1}
+@media (max-width:720px){
+ .prof{gap:16px}.ring{width:86px;height:86px;padding:3px}.ring>div{border-width:3px}.avph{font-size:34px}
+ .info h1{font-size:18px}.stats{gap:18px;font-size:14px}
+ .viewer{padding:0;align-items:stretch}
+ .vbox{flex-direction:column;max-height:none;height:100%;border-radius:0;overflow:auto}
+ .vmedia{flex:none}.car{min-height:0}
+ .slide img,.slide video{max-height:62vh}
+ .vside{max-width:none;min-width:0;overflow:visible}
+ .vx{top:6px;background:rgba(0,0,0,.5);width:36px;height:36px;border-radius:50%;font-size:22px}
+ .nav{display:none}
+}
+
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.sh{background:var(--bg);color:var(--fg);width:100%;max-width:460px;max-height:92vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.shh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.shh .x{background:none;border:0;color:var(--fg);font-size:18px}
+.shb{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.shb label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.shb input[type=text],.shb input[type=password],.shb input[type=url],.shb input[type=tel],.shb textarea,.shb select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:15px}
+.shb input[dir=ltr]{text-align:left}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);cursor:pointer}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--card)}
+.th img,.th video{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:12px;line-height:1}
+.hint{font-size:12.5px;color:var(--mut)}
+.hint.err{color:#ed4956}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#262626;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:120;display:none;max-width:90vw;text-align:center}
+.fab{position:fixed;bottom:18px;inset-inline-start:18px;width:54px;height:54px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:20}
+.fab[hidden]{display:none}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 30px}
+footer button{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="adminbar" hidden></div>
+<main id="app"><div class="empty">در حال بارگذاری…</div></main>
+<a id="fab" class="fab" hidden target="_blank" rel="noopener" aria-label="واتساپ"></a>
+<footer><button id="loginBtn">ورود مدیر</button></footer>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ic=p=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const I={
+ wa:ic('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>'),
+ phone:ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+ pin:ic('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>'),
+ globe:ic('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
+ insta:ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'),
+ multi:ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'),
+ play:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+ share:ic('<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/>')
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtCaption(t){
+ let h=esc(t);
+ h=h.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+ h=h.replace(/(^|\s)#([\p{L}\p{N}_]+)/gu,'$1<span class="tag">#$2</span>');
+ return h.replace(/\n/g,'<br>');
+}
+function normPhone(n){
+ let d=String(n||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+ if(!d)return '';
+ if(d.startsWith('00'))d=d.slice(2);
+ else if(d.startsWith('0'))d='98'+d.slice(1);
+ else if(d.length===10&&d.startsWith('9'))d='98'+d;
+ return d;
+}
+function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',ms)}
+const faDate=d=>{try{return new Date(d).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'})}catch(e){return ''}};
+
+/* ---------- state ---------- */
+const DEFAULTS={profile:{name:'ماشین‌سازی نادری',username:'naderimachine',category:'تولید کننده ماشین آلات صنایع غذایی',bio:'',address:'تبریز',map:'',phone:'989143106585',whatsapp:'',website:'',avatar:''},highlights:[],posts:[]};
+let DATA=null,CFG={repo:'',token:''},ADMIN=false,FILTER='',LOCAL={};
+const mediaSrc=p=>LOCAL[p]||p;
+function normalize(d){d=d||{};d.profile=Object.assign({},DEFAULTS.profile,d.profile||{});d.highlights=Array.isArray(d.highlights)?d.highlights:[];d.posts=Array.isArray(d.posts)?d.posts:[];return d}
+
+/* ---------- GitHub API ---------- */
+function guessRepo(){
+ const h=location.hostname;
+ if(h.endsWith('.github.io')){const o=h.split('.')[0];const r=location.pathname.split('/')[1]||'';return r?o+'/'+r:o+'/'+o+'.github.io'}
+ return '';
+}
+async function gh(path,opt={}){
+ const r=await fetch('https://api.github.com/repos/'+CFG.repo+path,Object.assign({},opt,{headers:Object.assign({'Authorization':'Bearer '+CFG.token,'Accept':'application/vnd.github+json'},opt.headers||{})}));
+ if(r.status===401||r.status===403){throw new Error('دسترسی توکن کافی نیست یا منقضی شده ('+r.status+')')}
+ if(!r.ok){const t=await r.text();const e=new Error(r.status+' '+t.slice(0,160));e.status=r.status;throw e}
+ return r.json();
+}
+const decodeB64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function encodeB64(str){const b=new TextEncoder().encode(str);let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin)}
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function putFile(path,b64,msg,sha){return gh('/contents/'+path,{method:'PUT',body:JSON.stringify(sha?{message:msg,content:b64,sha}:{message:msg,content:b64})})}
+async function loadViaApi(){
+ const f=await gh('/contents/data.json');
+ return normalize(JSON.parse(decodeB64(f.content)));
+}
+async function loadPublic(){
+ const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error('data.json not found');
+ return normalize(await r.json());
+}
+async function mutate(fn,msg){
+ let sha,d;
+ try{const f=await gh('/contents/data.json');sha=f.sha;d=normalize(JSON.parse(decodeB64(f.content)))}catch(e){if(e.status!==404)throw e;d=normalize(JSON.parse(JSON.stringify(DATA||DEFAULTS)))}
+ fn(d);
+ await putFile('data.json',encodeB64(JSON.stringify(d,null,2)),msg,sha);
+ DATA=d;render();
+}
+async function deleteFile(path){
+ try{const f=await gh('/contents/'+path);await gh('/contents/'+path,{method:'DELETE',body:JSON.stringify({message:'حذف فایل',sha:f.sha})})}catch(e){}
+}
+
+/* ---------- image helpers ---------- */
+function compressImage(file,max=1600,q=.85,square=false){
+ return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+   let sx=0,sy=0,sw=img.width,sh=img.height;
+   if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+   const s=Math.min(1,max/Math.max(sw,sh));
+   const w=Math.round(sw*s),h=Math.round(sh*s);
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+   c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('خطا در فشرده‌سازی عکس'))},'image/jpeg',q);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('این عکس خوانده نشد (فرمت پشتیبانی نمی‌شود)'))};
+  img.src=u;
+ });
+}
+async function uploadBlob(blob,path){
+ await putFile(path,await toB64(blob),'آپلود رسانه');
+ LOCAL[path]=URL.createObjectURL(blob);
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- render ---------- */
+function render(){
+ const p=DATA.profile;
+ document.title=p.name+' (@'+p.username+')';
+ const wa=normPhone(p.whatsapp);
+ const fab=$('#fab');
+ if(wa){fab.hidden=false;fab.href='https://wa.me/'+wa;fab.innerHTML=I.wa.replace(/width="18" height="18"/,'width="28" height="28"')}else fab.hidden=true;
+ const posts=DATA.posts.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const shown=FILTER?posts.filter(x=>x.highlight===FILTER):posts;
+ const av=p.avatar?`<img class="av" src="${esc(mediaSrc(p.avatar))}" alt="">`:`<div class="avph">${esc((p.name||'N')[0])}</div>`;
+ const tel=normPhone(p.phone);
+ const acts=[];
+ if(wa)acts.push(`<a class="btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${I.wa} واتساپ</a>`);
+ if(tel)acts.push(`<a class="btn" href="tel:+${tel}">${I.phone} تماس</a>`);
+ if(p.map)acts.push(`<a class="btn" href="${esc(p.map)}" target="_blank" rel="noopener">${I.pin} مسیریابی</a>`);
+ if(p.username)acts.push(`<a class="btn" href="https://instagram.com/${esc(p.username)}" target="_blank" rel="noopener">${I.insta} اینستاگرام</a>`);
+ const lines=[];
+ if(p.address)lines.push(p.map?`<a href="${esc(p.map)}" target="_blank" rel="noopener">${I.pin}${esc(p.address)}</a>`:`<span>${I.pin}${esc(p.address)}</span>`);
+ if(tel)lines.push(`<a href="tel:+${tel}" dir="ltr">${I.phone}<span style="direction:ltr">${esc(p.phone)}</span></a>`);
+ if(p.website){const u=/^https?:/.test(p.website)?p.website:'https://'+p.website;lines.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${I.globe}${esc(p.website.replace(/^https?:\/\//,''))}</a>`)}
+ const hls=DATA.highlights.map(h=>`<button class="hl${FILTER===h.id?' on':''}" data-hl="${esc(h.id)}"><div class="c"><div>${h.cover?`<img src="${esc(mediaSrc(h.cover))}" alt="">`:esc((h.title||'؟')[0])}</div></div><span>${esc(h.title)}</span>${ADMIN?'<i class="ed" data-ed="'+esc(h.id)+'">✎</i>':''}</button>`).join('')
+  +(ADMIN?`<button class="hl add" id="addHl"><div class="c"><div>+</div></div><span>هایلایت جدید</span></button>`:'');
+ const cells=shown.map(x=>{
+  const m=x.media[0]||{};
+  const th=m.type==='video'?`<video src="${esc(mediaSrc(m.src))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img loading="lazy" src="${esc(mediaSrc(m.src))}" alt="">`;
+  const bd=x.media.length>1?I.multi:(m.type==='video'?I.play:'');
+  return `<button class="cell" data-post="${esc(x.id)}">${th}${bd?`<span class="bd">${bd}</span>`:''}</button>`;
+ }).join('');
+ const filt=FILTER?`<div class="chip">${esc((DATA.highlights.find(h=>h.id===FILTER)||{}).title||'')}<button id="clr" aria-label="حذف فیلتر">✕</button></div>`:'';
+ $('#app').innerHTML=`
+ <header class="prof">
+  <div class="avwrap"><div class="ring"><div>${av}</div></div></div>
+  <div class="info">
+   <h1>${esc(p.username)}</h1>
+   <div class="stats"><span><b>${posts.length}</b> پست</span></div>
+   <div class="nm">${esc(p.name)}</div>
+   <div class="cat">${esc(p.category)}</div>
+   ${p.bio?`<div class="bio">${esc(p.bio)}</div>`:''}
+   <div class="lines">${lines.join('')}</div>
+   <div class="acts">${acts.join('')}</div>
+  </div>
+ </header>
+ ${hls?`<div class="hls">${hls}</div>`:''}
+ <div class="tabs"><span>پست‌ها</span></div>
+ ${filt}
+ ${cells?`<div class="grid">${cells}</div>`:`<div class="empty">${ADMIN?'هنوز پستی نیست. از دکمهٔ «پست جدید» بالای صفحه اولین پست را بسازید.':'هنوز پستی منتشر نشده است.'}</div>`}`;
+ renderAdminBar();
+}
+function renderAdminBar(){
+ const b=$('#adminbar');
+ if(!ADMIN){b.hidden=true;$('#loginBtn').style.display='';return}
+ b.hidden=false;$('#loginBtn').style.display='none';
+ b.innerHTML=`<b>حالت مدیر</b><button class="pri" id="bNew">+ پست جدید</button><button id="bProf">ویرایش پروفایل</button><button id="bOut">خروج</button>`;
+}
+
+/* ---------- sheet ---------- */
+function sheet(title,html){
+ const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="sh"><div class="shh"><b>${esc(title)}</b><button class="x" aria-label="بستن">✕</button></div><div class="shb">${html}</div></div>`;
+ document.body.appendChild(o);
+ const close=()=>o.remove();
+ o.querySelector('.x').onclick=close;
+ o.addEventListener('mousedown',e=>{if(e.target===o)close()});
+ return {el:o.querySelector('.shb'),close};
+}
+function setBusy(btn,on,txt){btn.disabled=on;if(txt)btn.textContent=txt}
+
+/* ---------- login ---------- */
+function loginSheet(){
+ const s=sheet('ورود مدیر',`
+  <label class="f">آدرس مخزن گیت‌هاب (مثلاً naderi/naderimachine-site)<input type="text" dir="ltr" id="lr" value="${esc(CFG.repo||guessRepo())}"></label>
+  <label class="f">توکن دسترسی (Token)<input type="password" dir="ltr" id="lt" placeholder="github_pat_..."></label>
+  <div class="hint">توکن فقط روی همین دستگاه ذخیره می‌شود. روی هر دستگاه (گوشی، کامپیوتر) یک بار وارد کنید.</div>
+  <button class="btn pri" id="lgo">ورود</button><div class="hint" id="lst"></div>`);
+ s.el.querySelector('#lgo').onclick=async e=>{
+  const repo=s.el.querySelector('#lr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');
+  const token=s.el.querySelector('#lt').value.trim();
+  const st=s.el.querySelector('#lst');st.className='hint';
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){st.textContent='آدرس مخزن و توکن را کامل وارد کنید.';st.className='hint err';return}
+  setBusy(e.target,true,'در حال بررسی…');
+  CFG={repo,token};
+  try{
+   const info=await gh('');
+   if(!info.permissions||!info.permissions.push)throw new Error('این توکن اجازهٔ نوشتن روی مخزن را ندارد (Contents: Read and write)');
+   localStorage.setItem('nm_cfg',JSON.stringify(CFG));
+   ADMIN=true;
+   try{DATA=await loadViaApi()}catch(_){}
+   s.close();render();toast('وارد شدید ✓');
+  }catch(err){CFG={repo:'',token:''};st.textContent='ورود ناموفق: '+err.message;st.className='hint err';setBusy(e.target,false,'ورود')}
+ };
+}
+function logout(){localStorage.removeItem('nm_cfg');CFG={repo:'',token:''};ADMIN=false;render()}
+
+/* ---------- new post ---------- */
+function newPostSheet(){
+ const s=sheet('پست جدید',`
+  <label class="drop" id="pick">+ انتخاب عکس یا فیلم (چند تا هم می‌شود)<input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
+  <div class="thumbs" id="thumbs"></div>
+  <textarea id="cap" rows="5" placeholder="توضیحات پست: مشخصات، ظرفیت، قیمت، هشتگ…"></textarea>
+  <label class="f">دسته‌بندی (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}">${esc(h.title)}</option>`).join('')}</select></label>
+  <button class="btn pri" id="go">انتشار</button><div class="hint" id="st">عکس‌ها خودکار کم‌حجم می‌شوند. فیلم حداکثر ۴۵ مگابایت (بهتر است ۲۰ مگابایت یا کمتر).</div>`);
+ let list=[];
+ const th=s.el.querySelector('#thumbs'),st=s.el.querySelector('#st');
+ const draw=()=>{th.innerHTML='';list.forEach((f,i)=>{const d=document.createElement('div');d.className='th';const u=URL.createObjectURL(f);d.innerHTML=(f.type.startsWith('video/')?`<video src="${u}#t=0.1" muted playsinline></video>`:`<img src="${u}">`)+`<button data-i="${i}">✕</button>`;th.appendChild(d)})};
+ th.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){list.splice(+i,1);draw()}};
+ s.el.querySelector('#files').onchange=e=>{list=list.concat([...e.target.files]);e.target.value='';draw()};
+ s.el.querySelector('#go').onclick=async e=>{
+  if(!list.length){st.textContent='حداقل یک عکس یا فیلم انتخاب کنید.';st.className='hint err';return}
+  const big=list.find(f=>f.type.startsWith('video/')&&f.size>45*1024*1024);
+  if(big){st.textContent='حجم فیلم «'+big.name+'» بیشتر از ۴۵ مگابایت است. قبل از آپلود حجمش را کم کنید.';st.className='hint err';return}
+  st.className='hint';setBusy(e.target,true);
+  try{
+   const media=[];
+   for(let i=0;i<list.length;i++){
+    const f=list[i],isV=f.type.startsWith('video/');
+    e.target.textContent=`در حال آپلود ${i+1} از ${list.length}…`;
+    let blob=f,ext='jpg';
+    if(isV)ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+    else blob=await compressImage(f);
+    const path=`media/${uid()}.${ext}`;
+    await uploadBlob(blob,path);
+    media.push({type:isV?'video':'image',src:path});
+   }
+   e.target.textContent='در حال ثبت پست…';
+   const cap=s.el.querySelector('#cap').value.trim(),hl=s.el.querySelector('#hl').value;
+   await mutate(d=>{d.posts.unshift({id:'p'+uid(),date:new Date().toISOString(),caption:cap,highlight:hl,media})},'پست جدید');
+   s.close();toast('منتشر شد ✓ برای بازدیدکنندگان تا حدود ۱ تا ۲ دقیقه دیگر نمایش داده می‌شود.',6000);
+  }catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'انتشار')}
+ };
+}
+
+/* ---------- edit post ---------- */
+function editPostSheet(id){
+ const x=DATA.posts.find(p=>p.id===id);if(!x)return;
+ const s=sheet('ویرایش پست',`
+  <textarea id="cap" rows="6">${esc(x.caption)}</textarea>
+  <label class="f">دسته‌بندی (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}"${h.id===x.highlight?' selected':''}>${esc(h.title)}</option>`).join('')}</select></label>
+  <button class="btn pri" id="sv">ذخیره</button>
+  <button class="btn red" id="del">حذف پست</button><div class="hint" id="st"></div>`);
+ const st=s.el.querySelector('#st');
+ s.el.querySelector('#sv').onclick=async e=>{
+  setBusy(e.target,true,'در حال ذخیره…');
+  try{const cap=s.el.querySelector('#cap').value.trim(),hl=s.el.querySelector('#hl').value;
+   await mutate(d=>{const p=d.posts.find(p=>p.id===id);if(p){p.caption=cap;p.highlight=hl}},'ویرایش پست');
+   s.close();closeViewer();toast('ذخیره شد ✓')}catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'ذخیره')}
+ };
+ s.el.querySelector('#del').onclick=async e=>{
+  if(!confirm('این پست برای همیشه حذف شود؟'))return;
+  setBusy(e.target,true,'در حال حذف…');
+  try{await mutate(d=>{d.posts=d.posts.filter(p=>p.id!==id)},'حذف پست');
+   for(const m of x.media)await deleteFile(m.src);
+   s.close();closeViewer();toast('حذف شد ✓')}catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'حذف پست')}
+ };
+}
+
+/* ---------- highlight sheet ---------- */
+function highlightSheet(id){
+ const h=id?DATA.highlights.find(x=>x.id===id):null;
+ const s=sheet(h?'ویرایش هایلایت':'هایلایت جدید',`
+  <label class="f">عنوان (مثلاً «خط تافی»)<input type="text" id="ht" value="${esc(h?h.title:'')}"></label>
+  <label class="f">عکس کاور${h?' (برای تغییر، عکس جدید انتخاب کنید)':''}<input type="file" id="hc" accept="image/*"></label>
+  <button class="btn pri" id="sv">ذخیره</button>${h?'<button class="btn red" id="del">حذف هایلایت</button>':''}<div class="hint" id="st"></div>`);
+ const st=s.el.querySelector('#st');
+ s.el.querySelector('#sv').onclick=async e=>{
+  const title=s.el.querySelector('#ht').value.trim();
+  if(!title){st.textContent='عنوان را وارد کنید.';st.className='hint err';return}
+  setBusy(e.target,true,'در حال ذخیره…');
+  try{
+   let cover=null;const f=s.el.querySelector('#hc').files[0];
+   if(f){const b=await compressImage(f,300,.85,true);cover=`media/${uid()}.jpg`;await uploadBlob(b,cover)}
+   const nid=id||'h'+uid();
+   await mutate(d=>{let x=d.highlights.find(z=>z.id===nid);if(!x){x={id:nid,title:'',cover:''};d.highlights.push(x)}x.title=title;if(cover)x.cover=cover},'هایلایت');
+   s.close();toast('ذخیره شد ✓');
+  }catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'ذخیره')}
+ };
+ const del=s.el.querySelector('#del');
+ if(del)del.onclick=async e=>{
+  if(!confirm('این هایلایت حذف شود؟ (پست‌ها حذف نمی‌شوند)'))return;
+  setBusy(e.target,true,'در حال حذف…');
+  try{await mutate(d=>{d.highlights=d.highlights.filter(z=>z.id!==id);d.posts.forEach(p=>{if(p.highlight===id)p.highlight=''})},'حذف هایلایت');
+   if(FILTER===id)FILTER='';s.close();render();toast('حذف شد ✓')}catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'حذف هایلایت')}
+ };
+}
+
+/* ---------- profile sheet ---------- */
+function profileSheet(){
+ const p=DATA.profile;
+ const f=(k,l,t='text',d='')=>`<label class="f">${l}<input type="${t}" data-k="${k}" ${d} value="${esc(p[k])}"></label>`;
+ const s=sheet('ویرایش پروفایل',`
+  <label class="f">عکس پروفایل (برای تغییر، عکس جدید انتخاب کنید)<input type="file" id="pa" accept="image/*"></label>
+  ${f('name','نام صفحه')}${f('username','نام کاربری اینستاگرام (بدون @)','text','dir="ltr"')}${f('category','دسته / عنوان زیر نام')}
+  <label class="f">بیو<textarea data-k="bio" rows="4">${esc(p.bio)}</textarea></label>
+  ${f('address','آدرس (متن)')}${f('map','لینک نقشه (گوگل‌مپ / نشان / بلد)','url','dir="ltr"')}
+  ${f('phone','شمارهٔ تماس','tel','dir="ltr"')}${f('whatsapp','شمارهٔ واتساپ','tel','dir="ltr"')}${f('website','وب‌سایت','text','dir="ltr"')}
+  <button class="btn pri" id="sv">ذخیره</button><div class="hint" id="st">شماره‌ها را با 09… یا 98… بنویسید. اگر واتساپ خالی باشد، دکمهٔ واتساپ نمایش داده نمی‌شود.</div>`);
+ const st=s.el.querySelector('#st');
+ s.el.querySelector('#sv').onclick=async e=>{
+  setBusy(e.target,true,'در حال ذخیره…');
+  try{
+   const vals={};s.el.querySelectorAll('[data-k]').forEach(i=>vals[i.dataset.k]=i.value.trim());
+   const f=s.el.querySelector('#pa').files[0];
+   if(f){const b=await compressImage(f,400,.88,true);const path=`media/${uid()}.jpg`;await uploadBlob(b,path);vals.avatar=path}
+   const old=p.avatar;
+   await mutate(d=>{Object.assign(d.profile,vals)},'ویرایش پروفایل');
+   if(vals.avatar&&old&&old!==vals.avatar)deleteFile(old);
+   s.close();toast('ذخیره شد ✓');
+  }catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'ذخیره')}
+ };
+}
+
+/* ---------- viewer ---------- */
+let VIEW=null;
+function openPost(id,push=true){
+ const x=DATA.posts.find(p=>p.id===id);if(!x)return;
+ closeViewer(true);
+ const p=DATA.profile,wa=normPhone(p.whatsapp)||normPhone(p.phone);
+ const link=location.origin+location.pathname+'#p='+id;
+ const first=(x.caption||'').split('\n')[0].slice(0,70);
+ const msg=encodeURIComponent('سلام، درباره این محصول سؤال دارم'+(first?': '+first:'')+'\n'+link);
+ const v=document.createElement('div');v.className='viewer';
+ const multi=x.media.length>1;
+ v.innerHTML=`<button class="vx" aria-label="بستن">✕</button>
+ <div class="vbox">
+  <div class="vmedia">
+   <div class="car">${x.media.map(m=>`<div class="slide">${m.type==='video'?`<video src="${esc(mediaSrc(m.src))}" controls playsinline preload="metadata"></video>`:`<img src="${esc(mediaSrc(m.src))}" alt="">`}</div>`).join('')}</div>
+   ${multi?`<button class="nav p" aria-label="قبلی">‹</button><button class="nav n" aria-label="بعدی">›</button><div class="dots">${x.media.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
+  </div>
+  <div class="vside">
+   <div class="vhead"><div class="s">${p.avatar?`<img src="${esc(mediaSrc(p.avatar))}" alt="">`:esc((p.name||'N')[0])}</div><span dir="ltr">${esc(p.username)}</span></div>
+   <div class="vcap">${x.caption?fmtCaption(x.caption):'<span style="color:var(--mut)">بدون توضیحات</span>'}</div>
+   <div class="vdate">${faDate(x.date)}</div>
+   <div class="vacts">
+    ${wa?`<a class="btn wa" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">${I.wa} درخواست قیمت</a>`:''}
+    <button class="btn" id="shr">${I.share} اشتراک</button>
+    ${ADMIN?'<button class="btn pri" id="edp">ویرایش</button>':''}
+   </div>
+  </div>
+ </div>`;
+ document.body.appendChild(v);document.body.style.overflow='hidden';
+ VIEW=v;
+ const car=v.querySelector('.car');
+ const go=i=>car.scrollTo({left:i*car.clientWidth,behavior:'smooth'});
+ const idx=()=>Math.round(car.scrollLeft/car.clientWidth);
+ if(multi){
+  v.querySelector('.p').onclick=()=>go(Math.max(0,idx()-1));
+  v.querySelector('.n').onclick=()=>go(Math.min(x.media.length-1,idx()+1));
+  car.addEventListener('scroll',()=>{const i=idx();v.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===i))});
+ }
+ v.querySelector('.vx').onclick=()=>closeViewer();
+ v.addEventListener('mousedown',e=>{if(e.target===v)closeViewer()});
+ v.querySelector('#shr').onclick=async()=>{
+  try{if(navigator.share){await navigator.share({title:p.name,text:first,url:link})}else{await navigator.clipboard.writeText(link);toast('لینک کپی شد ✓')}}catch(e){}
+ };
+ const ed=v.querySelector('#edp');if(ed)ed.onclick=()=>editPostSheet(id);
+ if(push)history.replaceState(null,'','#p='+id);
+}
+function closeViewer(silent){
+ if(!VIEW)return;
+ VIEW.remove();VIEW=null;document.body.style.overflow='';
+ if(!silent)history.replaceState(null,'',location.pathname+location.search);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a,.hl');if(!t)return;
+ if(t.dataset&&t.dataset.post){openPost(t.dataset.post);return}
+ const ed=e.target.closest('[data-ed]');
+ if(ed){e.stopPropagation();highlightSheet(ed.dataset.ed);return}
+ if(t.classList.contains('hl')){
+  if(t.id==='addHl'){highlightSheet();return}
+  const id=t.dataset.hl;FILTER=FILTER===id?'':id;render();return;
+ }
+ switch(t.id){
+  case 'clr':FILTER='';render();break;
+  case 'bNew':newPostSheet();break;
+  case 'bProf':profileSheet();break;
+  case 'bOut':if(confirm('از حالت مدیر خارج می‌شوید؟'))logout();break;
+  case 'loginBtn':loginSheet();break;
+ }
+});
+
+/* ---------- init ---------- */
+(async function init(){
+ try{CFG=JSON.parse(localStorage.getItem('nm_cfg')||'null')||{repo:'',token:''}}catch(e){CFG={repo:'',token:''}}
+ ADMIN=!!(CFG.token&&CFG.repo);
+ try{DATA=ADMIN?await loadViaApi():await loadPublic()}catch(e){
+  try{DATA=await loadPublic()}catch(_){DATA=normalize(null)}
+  if(ADMIN&&e.message&&/دسترسی|401|403/.test(e.message)){toast('توکن معتبر نیست؛ دوباره وارد شوید.');logout();}
+ }
+ render();
+ const m=location.hash.match(/p=([\w-]+)/);if(m)openPost(m[1],false);
+})();
+</script>
+</body>
+</html>
