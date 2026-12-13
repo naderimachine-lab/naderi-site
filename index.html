@@ -524,11 +524,8 @@ function infoSheet(kind){
 /* ---------- catalog ---------- */
 let CAT_FILL=null;
 async function sendCatalog(){
- const c=DATA.catalog,p=DATA.profile,base=location.origin+location.pathname;
- let t='کاتالوگ '+p.name+'\n';
- c.items.forEach((it,i)=>{t+='\n'+(i+1)+'. '+it.title+(it.desc?'\n'+it.desc:'')+'\n'});
- if(c.pdf)t+='\nفایل PDF کاتالوگ:\n'+new URL(c.pdf,base).href+'\n';
- t+='\nکاتالوگ آنلاین و تصاویر:\n'+base+'#catalog';
+ const p=DATA.profile,base=location.origin+location.pathname;
+ const t='کاتالوگ '+p.name+'\n'+base+'#catalog';
  try{
   if(navigator.share)await navigator.share({title:'کاتالوگ '+p.name,text:t});
   else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
@@ -540,7 +537,7 @@ function catalogSheet(view){
  const fill=()=>{
   if(!document.body.contains(s.el))return;
   if(v==='menu'){
-   s.el.innerHTML=`<div class="cb"><button class="tile" id="cShow">${I.eye}<span>نمایش</span></button><button class="tile" id="cSend">${I.send}<span>ارسال</span></button></div><div class="hint">«نمایش» همهٔ محصولات را نشان می‌دهد. «ارسال» کاتالوگ کامل را برای واتساپ یا هر برنامهٔ دیگر می‌فرستد.</div>`;
+   s.el.innerHTML=`<div class="cb"><button class="tile" id="cShow">${I.eye}<span>نمایش</span></button><button class="tile" id="cSend">${I.send}<span>ارسال</span></button></div><div class="hint">«نمایش» همهٔ محصولات را نشان می‌دهد. «ارسال» لینک کاتالوگ آنلاین را برای واتساپ یا هر برنامهٔ دیگر می‌فرستد.</div>`;
    s.el.querySelector('#cShow').onclick=()=>{v='list';fill()};
    s.el.querySelector('#cSend').onclick=sendCatalog;
    return;
