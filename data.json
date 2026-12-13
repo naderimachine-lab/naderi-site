@@ -74,5 +74,16 @@
   "customers": {
     "text": "",
     "images": []
+  },
+  "catalog": {
+    "pdf": "",
+    "items": [
+      {
+        "id": "cmxmcfm08tn3d",
+        "title": "تونل خنک کننده",
+        "desc": "عرض دستگاه 100 ارتفاع 170 طول 600\nدر سه طبقه",
+        "image": "media/mxmcfjvxnfwq.jpg"
+      }
+    ]
   }
 }
