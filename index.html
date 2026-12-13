@@ -72,6 +72,8 @@ svg{flex:none}
 .qb{display:flex;gap:8px;margin:6px 0 16px}
 .qrow{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:0;border-radius:10px;background:#6b3e26;color:#fff;font-weight:600;font-size:14px;line-height:1.5}
 .qrow.c{flex:2}.qrow.w{flex:4}
+.tile{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 8px;border:0;border-radius:14px;background:#6b3e26;color:#fff;font-weight:700;font-size:15px}
+.tile svg{width:32px;height:32px}
 .cim{width:100%;max-height:260px;object-fit:contain;background:var(--card);border-radius:8px}.qrow.s{flex:1}
 .qrow svg{width:20px;height:20px}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 16px}
@@ -172,6 +174,8 @@ const I={
  insta:ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'),
  multi:ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'),
  cat:ic('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V22h16M9 8h7M9 12h7"/>'),
+ eye:ic('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
+ send:ic('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'),
  info:ic('<circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/>'),
  users:ic('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'),
  play:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
@@ -519,10 +523,28 @@ function infoSheet(kind){
 
 /* ---------- catalog ---------- */
 let CAT_FILL=null;
-function catalogSheet(){
+async function sendCatalog(){
+ const c=DATA.catalog,p=DATA.profile,base=location.origin+location.pathname;
+ let t='کاتالوگ '+p.name+'\n';
+ c.items.forEach((it,i)=>{t+='\n'+(i+1)+'. '+it.title+(it.desc?'\n'+it.desc:'')+'\n'});
+ if(c.pdf)t+='\nفایل PDF کاتالوگ:\n'+new URL(c.pdf,base).href+'\n';
+ t+='\nکاتالوگ آنلاین و تصاویر:\n'+base+'#catalog';
+ try{
+  if(navigator.share)await navigator.share({title:'کاتالوگ '+p.name,text:t});
+  else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+ }catch(e){}
+}
+function catalogSheet(view){
  const s=sheet('کاتالوگ','');
+ let v=view||'menu';
  const fill=()=>{
   if(!document.body.contains(s.el))return;
+  if(v==='menu'){
+   s.el.innerHTML=`<div class="cb"><button class="tile" id="cShow">${I.eye}<span>نمایش</span></button><button class="tile" id="cSend">${I.send}<span>ارسال</span></button></div><div class="hint">«نمایش» همهٔ محصولات را نشان می‌دهد. «ارسال» کاتالوگ کامل را برای واتساپ یا هر برنامهٔ دیگر می‌فرستد.</div>`;
+   s.el.querySelector('#cShow').onclick=()=>{v='list';fill()};
+   s.el.querySelector('#cSend').onclick=sendCatalog;
+   return;
+  }
   const c=DATA.catalog,cc=getContacts(DATA.profile),wa=cc[1].wa||cc[0].wa;
   let h='';
   if(ADMIN)h+='<div class="cb"><button class="btn pri" id="cAdd">+ محصول جدید</button><button class="btn" id="cPdf">فایل PDF کاتالوگ</button></div>';
@@ -680,6 +702,7 @@ document.addEventListener('click',e=>{
  render();
  const m=location.hash.match(/p=([\w-]+)/);if(m)openPost(m[1],false);
  if(location.hash==='#admin'&&!ADMIN)loginSheet();
+ if(location.hash==='#catalog')catalogSheet('list');
 })();
 </script>
 </body>
