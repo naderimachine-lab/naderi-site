@@ -27,7 +27,7 @@ svg{flex:none}
 /* profile */
 .prof{display:flex;gap:28px;align-items:flex-start;padding:10px 4px 18px}
 .avwrap{flex:none}
-.ring{width:150px;height:150px;border-radius:50%;padding:4px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.ring{touch-action:manipulation;-webkit-user-select:none;user-select:none;width:150px;height:150px;border-radius:50%;padding:4px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
 .ring>div{width:100%;height:100%;border-radius:50%;border:4px solid var(--bg);background:var(--bg);overflow:hidden}
 .av{width:100%;height:100%;object-fit:cover;display:block}
 .avph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;background:var(--card);color:var(--mut)}
@@ -158,7 +158,6 @@ footer button{background:none;border:0;color:var(--mut);font-size:12px;text-deco
 <div id="adminbar" hidden></div>
 <main id="app"><div class="empty">در حال بارگذاری…</div></main>
 <a id="fab" class="fab" hidden target="_blank" rel="noopener" aria-label="واتساپ"></a>
-<footer><button id="loginBtn">ورود مدیر</button></footer>
 <div id="toast"></div>
 
 <script>
@@ -272,7 +271,7 @@ function render(){
  const shown=FILTER?posts.filter(x=>x.highlight===FILTER):posts;
  const av=p.avatar?`<img class="av" src="${esc(mediaSrc(p.avatar))}" alt="">`:`<div class="avph">${esc((p.name||'N')[0])}</div>`;
  const hls=DATA.highlights.map(h=>`<button class="hl${FILTER===h.id?' on':''}" data-hl="${esc(h.id)}"><div class="c"><div>${h.cover?`<img src="${esc(mediaSrc(h.cover))}" alt="">`:esc((h.title||'؟')[0])}</div></div><span>${esc(h.title)}</span>${ADMIN?'<i class="ed" data-ed="'+esc(h.id)+'">✎</i>':''}</button>`).join('')
-  +(ADMIN?`<button class="hl add" id="addHl"><div class="c"><div>+</div></div><span>هایلایت جدید</span></button>`:'');
+  +(ADMIN?`<button class="hl add" id="addHl"><div class="c"><div>+</div></div><span>گروه جدید</span></button>`:'');
  const cells=shown.map(x=>{
   const m=x.media[0]||{};
   const th=m.type==='video'?`<video src="${esc(mediaSrc(m.src))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img loading="lazy" src="${esc(mediaSrc(m.src))}" alt="">`;
@@ -303,9 +302,23 @@ function render(){
 }
 function renderAdminBar(){
  const b=$('#adminbar');
- if(!ADMIN){b.hidden=true;$('#loginBtn').style.display='';return}
- b.hidden=false;$('#loginBtn').style.display='none';
+ if(!ADMIN){b.hidden=true;return}
+ b.hidden=false;
  b.innerHTML=`<b>حالت مدیر</b><button class="pri" id="bNew">+ پست جدید</button><button id="bProf">ویرایش پروفایل</button><button id="bOut">خروج</button>`;
+}
+
+/* ---------- overlays + back button ---------- */
+const OV=[];let SKIP=0;
+function ovPush(onRemove){const o={onRemove};history.pushState({ov:1},'');OV.push(o);return o}
+function ovRemove(o){const i=OV.indexOf(o);if(i<0)return false;OV.splice(i,1);try{o.onRemove()}catch(e){}return true}
+function ovClose(o){if(ovRemove(o)){SKIP++;history.back()}}
+window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;return}const o=OV[OV.length-1];if(o)ovRemove(o)});
+let FOV=null;
+function setFilter(id){
+ if(!id&&FOV){ovClose(FOV);return}
+ if(id&&!FOV)FOV=ovPush(()=>{FILTER='';FOV=null;render()});
+ FILTER=id;render();
+ if(id){const t=document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 
 /* ---------- sheet ---------- */
@@ -313,7 +326,8 @@ function sheet(title,html){
  const o=document.createElement('div');o.className='ov';
  o.innerHTML=`<div class="sh"><div class="shh"><b>${esc(title)}</b><button class="x" aria-label="بستن">✕</button></div><div class="shb">${html}</div></div>`;
  document.body.appendChild(o);
- const close=()=>o.remove();
+ const ovo=ovPush(()=>o.remove());
+ const close=()=>ovClose(ovo);
  o.querySelector('.x').onclick=close;
  o.addEventListener('mousedown',e=>{if(e.target===o)close()});
  return {el:o.querySelector('.shb'),close};
@@ -352,7 +366,7 @@ function newPostSheet(){
   <label class="drop" id="pick">+ انتخاب عکس یا فیلم (چند تا هم می‌شود)<input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
   <div class="thumbs" id="thumbs"></div>
   <textarea id="cap" rows="5" placeholder="توضیحات پست: مشخصات، ظرفیت، قیمت، هشتگ…"></textarea>
-  <label class="f">دسته‌بندی (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}">${esc(h.title)}</option>`).join('')}</select></label>
+  <label class="f">گروه محصول (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}">${esc(h.title)}</option>`).join('')}</select></label>
   <button class="btn pri" id="go">انتشار</button><div class="hint" id="st">عکس‌ها خودکار کم‌حجم می‌شوند. فیلم حداکثر ۴۵ مگابایت (بهتر است ۲۰ مگابایت یا کمتر).</div>`);
  let list=[];
  const th=s.el.querySelector('#thumbs'),st=s.el.querySelector('#st');
@@ -389,7 +403,7 @@ function editPostSheet(id){
  const x=DATA.posts.find(p=>p.id===id);if(!x)return;
  const s=sheet('ویرایش پست',`
   <textarea id="cap" rows="6">${esc(x.caption)}</textarea>
-  <label class="f">دسته‌بندی (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}"${h.id===x.highlight?' selected':''}>${esc(h.title)}</option>`).join('')}</select></label>
+  <label class="f">گروه محصول (هایلایت)<select id="hl"><option value="">بدون دسته</option>${DATA.highlights.map(h=>`<option value="${esc(h.id)}"${h.id===x.highlight?' selected':''}>${esc(h.title)}</option>`).join('')}</select></label>
   <button class="btn pri" id="sv">ذخیره</button>
   <button class="btn red" id="del">حذف پست</button><div class="hint" id="st"></div>`);
  const st=s.el.querySelector('#st');
@@ -411,7 +425,7 @@ function editPostSheet(id){
 /* ---------- highlight sheet ---------- */
 function highlightSheet(id){
  const h=id?DATA.highlights.find(x=>x.id===id):null;
- const s=sheet(h?'ویرایش هایلایت':'هایلایت جدید',`
+ const s=sheet(h?'ویرایش گروه محصول':'گروه محصول جدید',`
   <label class="f">عنوان (مثلاً «خط تافی»)<input type="text" id="ht" value="${esc(h?h.title:'')}"></label>
   <label class="f">عکس کاور${h?' (برای تغییر، عکس جدید انتخاب کنید)':''}<input type="file" id="hc" accept="image/*"></label>
   <button class="btn pri" id="sv">ذخیره</button>${h?'<button class="btn red" id="del">حذف هایلایت</button>':''}<div class="hint" id="st"></div>`);
@@ -433,7 +447,7 @@ function highlightSheet(id){
   if(!confirm('این هایلایت حذف شود؟ (پست‌ها حذف نمی‌شوند)'))return;
   setBusy(e.target,true,'در حال حذف…');
   try{await mutate(d=>{d.highlights=d.highlights.filter(z=>z.id!==id);d.posts.forEach(p=>{if(p.highlight===id)p.highlight=''})},'حذف هایلایت');
-   if(FILTER===id)FILTER='';s.close();render();toast('حذف شد ✓')}catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'حذف هایلایت')}
+   s.close();if(FILTER===id)setFilter('');else render();toast('حذف شد ✓')}catch(err){st.textContent='خطا: '+err.message;st.className='hint err';setBusy(e.target,false,'حذف هایلایت')}
  };
 }
 
@@ -501,7 +515,7 @@ function infoSheet(kind){
 }
 
 /* ---------- viewer ---------- */
-let VIEW=null;
+let VIEW=null,VIEWO=null;
 function openPost(id,push=true){
  const x=DATA.posts.find(p=>p.id===id);if(!x)return;
  closeViewer(true);
@@ -529,7 +543,7 @@ function openPost(id,push=true){
   </div>
  </div>`;
  document.body.appendChild(v);document.body.style.overflow='hidden';
- VIEW=v;
+ VIEW=v;VIEWO=ovPush(()=>{v.remove();if(VIEW===v)VIEW=null;document.body.style.overflow=''});
  const car=v.querySelector('.car');
  const go=i=>car.scrollTo({left:i*car.clientWidth,behavior:'smooth'});
  const idx=()=>Math.round(car.scrollLeft/car.clientWidth);
@@ -548,10 +562,9 @@ function openPost(id,push=true){
 }
 function closeViewer(silent){
  if(!VIEW)return;
- VIEW.remove();VIEW=null;document.body.style.overflow='';
- if(!silent)history.replaceState(null,'',location.pathname+location.search);
+ if(silent)ovRemove(VIEWO);else ovClose(VIEWO);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=OV[OV.length-1];if(o)ovClose(o)}});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -561,19 +574,26 @@ document.addEventListener('click',e=>{
  if(ed){e.stopPropagation();highlightSheet(ed.dataset.ed);return}
  if(t.classList.contains('hl')){
   if(t.id==='addHl'){highlightSheet();return}
-  const id=t.dataset.hl;FILTER=FILTER===id?'':id;render();return;
+  const id=t.dataset.hl;setFilter(FILTER===id?'':id);return;
  }
  switch(t.id){
-  case 'clr':FILTER='';render();break;
+  case 'clr':setFilter('');break;
   case 'qAbout':infoSheet('about');break;
   case 'qContact':contactSheet();break;
   case 'qCust':infoSheet('customers');break;
   case 'bNew':newPostSheet();break;
   case 'bProf':profileSheet();break;
   case 'bOut':if(confirm('از حالت مدیر خارج می‌شوید؟'))logout();break;
-  case 'loginBtn':loginSheet();break;
  }
 });
+
+/* triple tap on profile photo = hidden admin login */
+let TAPS=[];
+document.addEventListener('click',e=>{
+ if(ADMIN||!e.target.closest('.ring'))return;
+ const n=Date.now();TAPS=TAPS.filter(t=>n-t<1500);TAPS.push(n);
+ if(TAPS.length>=3){TAPS=[];loginSheet()}
+},true);
 
 /* ---------- init ---------- */
 (async function init(){
@@ -585,6 +605,7 @@ document.addEventListener('click',e=>{
  }
  render();
  const m=location.hash.match(/p=([\w-]+)/);if(m)openPost(m[1],false);
+ if(location.hash==='#admin'&&!ADMIN)loginSheet();
 })();
 </script>
 </body>
