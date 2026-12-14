@@ -1,7 +1,7 @@
 {
   "profile": {
-    "name": "ماشین‌سازی نادری",
-    "username": "Naderimachine",
+    "name": "",
+    "username": "",
     "category": "تولید کننده ماشین آلات صنایع غذایی",
     "bio": "خط تولید آبنبات و تافی و کانفت\nخط فرآوری شکلات",
     "address": "تبریز - روبروی پالایشگاه -کوی ولیعصر غربی پلاک 7",
@@ -11,7 +11,8 @@
     "phone2": "989141041848",
     "whatsapp2": "989141041848",
     "website": "",
-    "avatar": "media/avatar.jpg"
+    "avatar": "media/avatar.jpg",
+    "cover": "media/cover.jpg"
   },
   "highlights": [
     {
